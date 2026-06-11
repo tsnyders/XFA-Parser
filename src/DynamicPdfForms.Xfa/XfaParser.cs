@@ -44,14 +44,20 @@ public sealed class XfaParser
             doc.Load(reader);
 
             ParseDocument(doc, model);
+
+            // If the full XDP parse yielded nothing, try extracting the template directly
+            if (model.Fields.Count + model.HiddenFields.Count == 0)
+                TryParseTemplateFallback(xmlContent, model);
+
             return Result<DynamicFormModel>.OkWithWarnings(model,
                 model.Warnings.Select(w => new DynPdfError(ErrorCode.ParseError, w, ErrorSeverity.Warning)));
         }
         catch (XmlException ex)
         {
             _logger.LogError(ex, "XML parsing failed");
-            // Try partial parse
             model.Warnings.Add($"XML parse warning: {ex.Message}");
+            // Attempt direct template extraction on parse failure
+            TryParseTemplateFallback(xmlContent, model);
             return Result<DynamicFormModel>.OkWithWarnings(model,
                 new[] { new DynPdfError(ErrorCode.InvalidXml, ex.Message, ErrorSeverity.Warning) });
         }
@@ -59,6 +65,40 @@ public sealed class XfaParser
         {
             _logger.LogError(ex, "XFA parsing failed");
             return Result<DynamicFormModel>.Fail(new DynPdfError(ErrorCode.InvalidXfa, ex.Message, Exception: ex));
+        }
+    }
+
+    private void TryParseTemplateFallback(string xmlContent, DynamicFormModel model)
+    {
+        // Find the outermost <template ...> element and extract it as standalone XML
+        int templateStart = xmlContent.IndexOf("<template", StringComparison.Ordinal);
+        if (templateStart < 0) return;
+
+        int templateClose = xmlContent.LastIndexOf("</template>", StringComparison.Ordinal);
+        if (templateClose < templateStart) return;
+
+        var templateXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                          + xmlContent[templateStart..(templateClose + 11)];
+        try
+        {
+            var doc2 = new XmlDocument();
+            using var reader2 = XmlReader.Create(new StringReader(templateXml), new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Ignore,
+                MaxCharactersFromEntities = 10_000,
+            });
+            doc2.Load(reader2);
+            var root = doc2.DocumentElement;
+            if (root?.LocalName == "template")
+            {
+                ParseTemplate(root, model);
+                _logger.LogDebug("Template fallback: found {Count} fields",
+                    model.Fields.Count + model.HiddenFields.Count);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Template fallback parsing also failed");
         }
     }
 
