@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>dynpdf</AssemblyName>
+    <RootNamespace>DynamicPdfForms.Cli</RootNamespace>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+    <PackageReference Include="System.Text.Json" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DynamicPdfForms.Core\DynamicPdfForms.Core.csproj" />
+    <ProjectReference Include="..\DynamicPdfForms.Pdf\DynamicPdfForms.Pdf.csproj" />
+    <ProjectReference Include="..\DynamicPdfForms.Xfa\DynamicPdfForms.Xfa.csproj" />
+    <ProjectReference Include="..\DynamicPdfForms.Model\DynamicPdfForms.Model.csproj" />
+    <ProjectReference Include="..\DynamicPdfForms.Rules\DynamicPdfForms.Rules.csproj" />
+    <ProjectReference Include="..\DynamicPdfForms.Export\DynamicPdfForms.Export.csproj" />
+  </ItemGroup>
+</Project>
