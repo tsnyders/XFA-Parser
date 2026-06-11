@@ -1,0 +1,217 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm << /XFA 5 0 R /Fields [] >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << >> >>
+endobj
+4 0 obj
+<< /Length 61 >>
+stream
+BT /F1 14 Tf 200 700 Td (XFA Form - use dynpdf to fill) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Length 7240 >>
+stream
+<?xml version="1.0" encoding="UTF-8"?>
+<xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/" xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/">
+  <template xmlns="http://www.xfa.org/schema/xfa-template/3.0/">
+    <subform name="root" layout="tb">
+      <subform name="header" layout="tb">
+        <field name="invoiceTitle" x="36pt" y="36pt" w="200pt" h="20pt">
+          <ui><textEdit/></ui>
+          <caption placement="none"/>
+          <value><text>INVOICE</text></value>
+        </field>
+        <field name="companyName" x="36pt" y="62pt" w="200pt" h="16pt">
+          <ui><textEdit/></ui>
+          <caption><value><text>Company Name</text></value></caption>
+          <bind ref="$data.company.name"/>
+        </field>
+        <field name="invoiceNumber" x="400pt" y="36pt" w="150pt" h="16pt">
+          <ui><textEdit/></ui>
+          <caption><value><text>Invoice #</text></value></caption>
+          <bind ref="$data.invoice.number"/>
+        </field>
+        <field name="invoiceDate" x="400pt" y="58pt" w="150pt" h="16pt">
+          <ui><dateEdit/></ui>
+          <caption><value><text>Date</text></value></caption>
+          <bind ref="$data.invoice.date"/>
+        </field>
+      </subform>
+
+      <subform name="billTo" layout="tb">
+        <field name="customerName" x="36pt" y="100pt" w="200pt" h="16pt">
+          <ui><textEdit/></ui>
+          <caption><value><text>Customer Name</text></value></caption>
+          <bind ref="$data.customer.name"/>
+        </field>
+        <field name="customerEmail" x="36pt" y="120pt" w="200pt" h="16pt">
+          <ui><textEdit/></ui>
+          <caption><value><text>Email</text></value></caption>
+          <bind ref="$data.customer.email"/>
+        </field>
+        <field name="customerAddress" x="36pt" y="140pt" w="300pt" h="16pt">
+          <ui><textEdit multiLine="1"/></ui>
+          <caption><value><text>Address</text></value></caption>
+          <bind ref="$data.customer.address"/>
+        </field>
+      </subform>
+
+      <subform name="lineItems" layout="table" x="36pt" y="200pt" w="540pt">
+        <occur min="1" max="-1"/>
+        <subform name="itemRow" layout="row">
+          <field name="description" w="200pt" h="16pt">
+            <ui><textEdit/></ui>
+            <caption><value><text>Description</text></value></caption>
+            <bind ref="$data.items.item.description"/>
+          </field>
+          <field name="quantity" w="80pt" h="16pt">
+            <ui><numericEdit/></ui>
+            <caption><value><text>Qty</text></value></caption>
+            <value><text>1</text></value>
+            <bind ref="$data.items.item.quantity"/>
+          </field>
+          <field name="unitPrice" w="100pt" h="16pt">
+            <ui><numericEdit/></ui>
+            <caption><value><text>Unit Price</text></value></caption>
+            <value><text>0.00</text></value>
+            <bind ref="$data.items.item.unitPrice"/>
+          </field>
+          <field name="lineTotal" w="120pt" h="16pt">
+            <ui><numericEdit/></ui>
+            <caption><value><text>Total</text></value></caption>
+            <calculate>
+              <script contentType="application/x-formcalc">quantity * unitPrice</script>
+            </calculate>
+          </field>
+          <!-- Hidden internal tracking column -->
+          <field name="itemCode" w="80pt" h="16pt" presence="hidden">
+            <ui><textEdit/></ui>
+            <caption><value><text>Item Code</text></value></caption>
+            <bind ref="$data.items.item.code"/>
+          </field>
+        </subform>
+      </subform>
+
+      <subform name="totals" layout="tb" x="350pt" y="500pt" w="226pt">
+        <field name="subtotal" w="180pt" h="16pt">
+          <ui><numericEdit/></ui>
+          <caption><value><text>Subtotal</text></value></caption>
+          <calculate>
+            <script contentType="application/x-formcalc">sum(lineItems.itemRow[*].lineTotal)</script>
+          </calculate>
+        </field>
+        <field name="taxRate" w="180pt" h="16pt">
+          <ui><numericEdit/></ui>
+          <caption><value><text>Tax Rate %</text></value></caption>
+          <value><text>10</text></value>
+        </field>
+        <field name="taxAmount" w="180pt" h="16pt">
+          <ui><numericEdit/></ui>
+          <caption><value><text>Tax Amount</text></value></caption>
+          <calculate>
+            <script contentType="application/x-formcalc">subtotal * taxRate / 100</script>
+          </calculate>
+        </field>
+        <field name="totalDue" w="180pt" h="16pt">
+          <ui><numericEdit/></ui>
+          <caption><value><text>Total Due</text></value></caption>
+          <calculate>
+            <script contentType="application/x-formcalc">subtotal + taxAmount</script>
+          </calculate>
+        </field>
+      </subform>
+
+      <!-- Hidden internal reference section -->
+      <subform name="internalData" presence="hidden">
+        <field name="internalRef" w="180pt" h="16pt">
+          <ui><textEdit/></ui>
+          <value><text>REF-0001</text></value>
+        </field>
+        <field name="auditTimestamp" w="180pt" h="16pt">
+          <ui><textEdit/></ui>
+        </field>
+        <field name="approvalCode" w="180pt" h="16pt" presence="invisible">
+          <ui><textEdit/></ui>
+        </field>
+      </subform>
+
+      <!-- Conditionally hidden section -->
+      <subform name="discountSection" presence="invisible">
+        <field name="discountCode" w="180pt" h="16pt">
+          <ui><textEdit/></ui>
+          <caption><value><text>Discount Code</text></value></caption>
+        </field>
+        <field name="discountAmount" w="180pt" h="16pt">
+          <ui><numericEdit/></ui>
+          <caption><value><text>Discount</text></value></caption>
+          <calculate>
+            <script contentType="application/x-formcalc">subtotal * 0.1</script>
+          </calculate>
+        </field>
+      </subform>
+
+      <subform name="signature" layout="tb" x="36pt" y="700pt">
+        <field name="signatureName" w="200pt" h="16pt">
+          <ui><textEdit/></ui>
+          <caption><value><text>Authorized Signature</text></value></caption>
+        </field>
+        <field name="signatureDate" w="120pt" h="16pt">
+          <ui><dateEdit/></ui>
+          <caption><value><text>Date</text></value></caption>
+        </field>
+        <field name="agreedTerms" w="180pt" h="16pt">
+          <ui><checkButton/></ui>
+          <caption><value><text>I agree to the terms</text></value></caption>
+        </field>
+      </subform>
+    </subform>
+  </template>
+
+  <datasets xmlns="http://www.xfa.org/schema/xfa-data/1.0/">
+    <data>
+      <company>
+        <name>Acme Corporation</name>
+        <address>123 Main Street, Springfield</address>
+      </company>
+      <invoice>
+        <number>INV-2024-001</number>
+        <date>2024-01-15</date>
+      </invoice>
+      <customer>
+        <name>John Smith</name>
+        <email>john.smith@example.com</email>
+        <address>456 Oak Avenue, Shelbyville</address>
+      </customer>
+      <items>
+        <item>
+          <description>Professional Services</description>
+          <quantity>8</quantity>
+          <unitPrice>125.00</unitPrice>
+          <code>SVC-001</code>
+        </item>
+      </items>
+    </data>
+  </datasets>
+</xdp:xdp>
+
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000096 00000 n 
+0000000153 00000 n 
+0000000241 00000 n 
+0000000352 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+7644
+%%EOF

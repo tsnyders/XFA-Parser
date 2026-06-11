@@ -1,0 +1,42 @@
+{
+  "description": "Sample field mapping from PDF widget names to XFA SOM paths",
+  "mappings": [
+    {
+      "pdfFieldName": "form.invoiceNumber",
+      "xfaSomPath": "root.header.invoiceNumber",
+      "bindRef": "$data.invoice.number",
+      "fieldType": "Text",
+      "presence": "Visible",
+      "caption": "Invoice #"
+    },
+    {
+      "pdfFieldName": "form.customerName",
+      "xfaSomPath": "root.billTo.customerName",
+      "bindRef": "$data.customer.name",
+      "fieldType": "Text",
+      "presence": "Visible",
+      "caption": "Customer Name"
+    },
+    {
+      "pdfFieldName": "form.internalRef",
+      "xfaSomPath": "root.internalData.internalRef",
+      "bindRef": null,
+      "fieldType": "Text",
+      "presence": "Hidden",
+      "caption": "Internal Reference",
+      "note": "This field is hidden in XFA and will not be visually rendered"
+    },
+    {
+      "pdfFieldName": "form.lineTotal",
+      "xfaSomPath": "root.lineItems.itemRow.lineTotal",
+      "bindRef": null,
+      "fieldType": "Numeric",
+      "presence": "Visible",
+      "caption": "Line Total",
+      "hasCalculation": true,
+      "calculateScript": "quantity * unitPrice",
+      "scriptLanguage": "FormCalc",
+      "scriptSupported": true
+    }
+  ]
+}

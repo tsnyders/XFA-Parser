@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "invoiceNumber": "INV-2024-999",
+    "invoiceDate": "2024-06-15",
+    "companyName": "Widget Corp",
+    "customerName": "Alice Johnson",
+    "customerEmail": "alice@example.com",
+    "customerAddress": "789 Elm Street, Capital City",
+    "description": "Software License",
+    "quantity": "5",
+    "unitPrice": "99.00",
+    "taxRate": "8",
+    "signatureName": "Alice Johnson",
+    "signatureDate": "2024-06-15",
+    "agreedTerms": "1"
+  },
+  "metadata": {
+    "filledBy": "dynpdf CLI",
+    "filledAt": "2024-06-15T12:00:00Z"
+  }
+}
